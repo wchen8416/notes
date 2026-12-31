@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# train_dataset: high(CM) weight(KG) label: 0=thin 1=fat
+# train_dataset: High(CM) Weight(KG) label: 0=thin 1=fat
 raw_data = np.array(
     [
         [175, 71],  # thin
@@ -23,11 +23,11 @@ print("=" * 60)
 print("Raw Data")
 print("=" * 60)
 
-print(f"{'No':6} {'HIGH(CM)':<10} {'WEIGHT(KG)':<10} {'LABEL'}")
+print(f"{'No':6} {'High(CM)':<10} {'Weight(KG)':<10} {'Label'}")
 print("-" * 60)
 
 for i in range(len(raw_data)):
-    label_str = "FAT" if labels[i] == 1 else "THIN"
+    label_str = "Fat" if labels[i] == 1 else "Thin"
     print(f"    {i+1:<6} {raw_data[i][0]:<10} {raw_data[i][1]:<10} {label_str}")
 
 x_min = raw_data.min(axis=0)
@@ -37,7 +37,7 @@ X = (raw_data - x_min) / (x_max - x_min)
 print("")
 
 for i in range(len(X)):
-    print(f"SAMPLE{i+1}: HIGH={X[i][0]:.3f}, WEIGHT={X[i][1]:.3f}, LABEL={labels[i]} ")
+    print(f"sample {i+1}: High={X[i][0]:.3f}, Weight={X[i][1]:.3f}, Label={labels[i]} ")
 
 print("")
 
@@ -46,13 +46,13 @@ class Perceptron:
     def __init__(self, learn_rate=1.0, n_iterations=100):
         self.learn_rate = learn_rate
         self.n_iterations = n_iterations
-        self.weights = None
+        self.Weights = None
         self.bias = None
         self.errors_per_epoch = []
 
     def fit(self, X, y):
         n_samples, n_features = X.shape
-        self.weights = np.zeros(n_features)
+        self.Weights = np.zeros(n_features)
         self.bias = 0
         self.errors_per_epoch = []
 
@@ -63,29 +63,29 @@ class Perceptron:
                 x_i = X[idx]
                 y_true = y[idx]
 
-                z = np.dot(self.weights, x_i) + self.bias
+                z = np.dot(self.Weights, x_i) + self.bias
 
                 y_pred = 1 if z >= 0 else 0
                 error = y_true - y_pred
 
                 if error != 0:
-                    self.weights += self.learn_rate * error * x_i
+                    self.Weights += self.learn_rate * error * x_i
                     self.bias += self.learn_rate * error
                     errors += 1
                     print(
-                        f"第{epoch+1}轮， 第{idx+1}个样本，更新权重：{self.weights}, 更新偏置：{self.bias}"
+                        f"epoch {epoch+1}, sample {idx+1}, updata params: {self.Weights}, bias = {self.bias}"
                     )
 
             self.errors_per_epoch.append(errors)
 
             if errors == 0:
-                print(f"第{epoch+1}轮，错误数归零，训练收敛！")
+                print(f"epoch {epoch+1}, 错误数归零，训练收敛！")
                 print("")
                 break
         return self
 
     def predict(self, X):
-        z = np.dot(X, self.weights) + self.bias
+        z = np.dot(X, self.Weights) + self.bias
 
         return np.where(z >= 0, 1, 0)
 
@@ -95,12 +95,12 @@ model.fit(X, labels)
 
 preditions = model.predict(X)
 for i in range(len(X)):
-    true_label = "FAT" if labels[i] == 1 else "THIN"
-    predict_label = "FAT" if preditions[i] == 1 else "THIN"
+    true_label = "Fat" if labels[i] == 1 else "Thin"
+    predict_label = "Fat" if preditions[i] == 1 else "Thin"
     staus = "✔" if preditions[i] == labels[i] else "✘"
     print(f"sample {i+1}: y={true_label}, ŷ={predict_label}  {staus}")
 print(
-    f"\nFinal Params: w1={model.weights[0]:.4f}, w2={model.weights[1]:.4f}, b={model.bias:.4f}"
+    f"\nFinal Params: w1={model.Weights[0]:.4f}, w2={model.Weights[1]:.4f}, b={model.bias:.4f}"
 )
 
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
@@ -110,7 +110,7 @@ for i in range(len(X)):
     color = "blue" if labels[i] == 0 else "red"
     ax.scatter(X[i][0], X[i][1], color=color, s=120, edgecolors="black", zorder=5)
 
-W1, W2, b = model.weights[0], model.weights[1], model.bias
+W1, W2, b = model.Weights[0], model.Weights[1], model.bias
 if W2 != 0:
     x1_line = np.linspace(-0.2, 1.2, 100)
     x2_line = -(W1 * x1_line + b) / W2
@@ -136,69 +136,70 @@ ax2.set_title("Training Errors per Epoch")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
-plt.savefig("perceptron_result.png", dpi=150)
+plt.savefig("perceptron.png", dpi=150)
 plt.show()
 
 '''
+PS D:\temp\pytorch> 
 PS D:\temp\pytorch> python.exe .\perceptron.py
 ============================================================
 Raw Data
 ============================================================
-No     HIGH(CM)   WEIGHT(KG) LABEL
+No     High(CM)   Weight(KG) Label
 ------------------------------------------------------------
-    1      175        71         THIN
-    2      160        63         FAT
-    3      172        69         THIN
-    4      162        65         FAT
-    5      170        66         THIN
-    6      164        67         FAT
-    7      168        64         THIN
-    8      166        69         FAT
-    9      165        62         THIN
-    10     168        72         FAT
+    1      175        71         Thin
+    2      160        63         Fat
+    3      172        69         Thin
+    4      162        65         Fat
+    5      170        66         Thin
+    6      164        67         Fat
+    7      168        64         Thin
+    8      166        69         Fat
+    9      165        62         Thin
+    10     168        72         Fat
 
-SAMPLE1: HIGH=1.000, WEIGHT=0.900, LABEL=0 
-SAMPLE2: HIGH=0.000, WEIGHT=0.100, LABEL=1 
-SAMPLE3: HIGH=0.800, WEIGHT=0.700, LABEL=0 
-SAMPLE4: HIGH=0.133, WEIGHT=0.300, LABEL=1 
-SAMPLE5: HIGH=0.667, WEIGHT=0.400, LABEL=0 
-SAMPLE6: HIGH=0.267, WEIGHT=0.500, LABEL=1 
-SAMPLE7: HIGH=0.533, WEIGHT=0.200, LABEL=0 
-SAMPLE8: HIGH=0.400, WEIGHT=0.700, LABEL=1 
-SAMPLE9: HIGH=0.333, WEIGHT=0.000, LABEL=0 
-SAMPLE10: HIGH=0.533, WEIGHT=1.000, LABEL=1 
+sample 1: High=1.000, Weight=0.900, Label=0 
+sample 2: High=0.000, Weight=0.100, Label=1 
+sample 3: High=0.800, Weight=0.700, Label=0 
+sample 4: High=0.133, Weight=0.300, Label=1 
+sample 5: High=0.667, Weight=0.400, Label=0 
+sample 6: High=0.267, Weight=0.500, Label=1 
+sample 7: High=0.533, Weight=0.200, Label=0 
+sample 8: High=0.400, Weight=0.700, Label=1 
+sample 9: High=0.333, Weight=0.000, Label=0 
+sample 10: High=0.533, Weight=1.000, Label=1 
 
-第1轮， 第1个样本，更新权重：[-0.5  -0.45], 更新偏置：-0.5
-第1轮， 第2个样本，更新权重：[-0.5 -0.4], 更新偏置：0.0
-第1轮， 第4个样本，更新权重：[-0.43333333 -0.25      ], 更新偏置：0.5
-第1轮， 第5个样本，更新权重：[-0.76666667 -0.45      ], 更新偏置：0.0
-第1轮， 第6个样本，更新权重：[-0.63333333 -0.2       ], 更新偏置：0.5
-第1轮， 第7个样本，更新权重：[-0.9 -0.3], 更新偏置：0.0
-第1轮， 第8个样本，更新权重：[-0.7   0.05], 更新偏置：0.5
-第1轮， 第9个样本，更新权重：[-0.86666667  0.05      ], 更新偏置：0.0
-第1轮， 第10个样本，更新权重：[-0.6   0.55], 更新偏置：0.5
-第2轮， 第1个样本，更新权重：[-1.1  0.1], 更新偏置：0.0
-第2轮， 第4个样本，更新权重：[-1.03333333  0.25      ], 更新偏置：0.5
-第2轮， 第9个样本，更新权重：[-1.2   0.25], 更新偏置：0.0
-第2轮， 第10个样本，更新权重：[-0.93333333  0.75      ], 更新偏置：0.5
-第3轮， 第1个样本，更新权重：[-1.43333333  0.3       ], 更新偏置：0.0
-第3轮， 第4个样本，更新权重：[-1.36666667  0.45      ], 更新偏置：0.5
-第3轮， 第9个样本，更新权重：[-1.53333333  0.45      ], 更新偏置：0.0
-第3轮， 第10个样本，更新权重：[-1.26666667  0.95      ], 更新偏置：0.5
-第4轮， 第1个样本，更新权重：[-1.76666667  0.5       ], 更新偏置：0.0
-第4轮， 第4个样本，更新权重：[-1.7   0.65], 更新偏置：0.5
-第5轮，错误数归零，训练收敛！
+epoch 1, sample 1, updata params: [-0.5  -0.45], bias = -0.5
+epoch 1, sample 2, updata params: [-0.5 -0.4], bias = 0.0
+epoch 1, sample 4, updata params: [-0.43333333 -0.25      ], bias = 0.5
+epoch 1, sample 5, updata params: [-0.76666667 -0.45      ], bias = 0.0
+epoch 1, sample 6, updata params: [-0.63333333 -0.2       ], bias = 0.5
+epoch 1, sample 7, updata params: [-0.9 -0.3], bias = 0.0
+epoch 1, sample 8, updata params: [-0.7   0.05], bias = 0.5
+epoch 1, sample 9, updata params: [-0.86666667  0.05      ], bias = 0.0
+epoch 1, sample 10, updata params: [-0.6   0.55], bias = 0.5
+epoch 2, sample 1, updata params: [-1.1  0.1], bias = 0.0
+epoch 2, sample 4, updata params: [-1.03333333  0.25      ], bias = 0.5
+epoch 2, sample 9, updata params: [-1.2   0.25], bias = 0.0
+epoch 2, sample 10, updata params: [-0.93333333  0.75      ], bias = 0.5
+epoch 3, sample 1, updata params: [-1.43333333  0.3       ], bias = 0.0
+epoch 3, sample 4, updata params: [-1.36666667  0.45      ], bias = 0.5
+epoch 3, sample 9, updata params: [-1.53333333  0.45      ], bias = 0.0
+epoch 3, sample 10, updata params: [-1.26666667  0.95      ], bias = 0.5
+epoch 4, sample 1, updata params: [-1.76666667  0.5       ], bias = 0.0
+epoch 4, sample 4, updata params: [-1.7   0.65], bias = 0.5
+epoch 5, 错误数归零，训练收敛！
 
-sample 1: y=THIN, ŷ=THIN  ✔
-sample 2: y=FAT, ŷ=FAT  ✔
-sample 3: y=THIN, ŷ=THIN  ✔
-sample 4: y=FAT, ŷ=FAT  ✔
-sample 5: y=THIN, ŷ=THIN  ✔
-sample 6: y=FAT, ŷ=FAT  ✔
-sample 7: y=THIN, ŷ=THIN  ✔
-sample 8: y=FAT, ŷ=FAT  ✔
-sample 9: y=THIN, ŷ=THIN  ✔
-sample 10: y=FAT, ŷ=FAT  ✔
+sample 1: y=Thin, ŷ=Thin  ✔
+sample 2: y=Fat, ŷ=Fat  ✔
+sample 3: y=Thin, ŷ=Thin  ✔
+sample 4: y=Fat, ŷ=Fat  ✔
+sample 5: y=Thin, ŷ=Thin  ✔
+sample 6: y=Fat, ŷ=Fat  ✔
+sample 7: y=Thin, ŷ=Thin  ✔
+sample 8: y=Fat, ŷ=Fat  ✔
+sample 9: y=Thin, ŷ=Thin  ✔
+sample 10: y=Fat, ŷ=Fat  ✔
 
 Final Params: w1=-1.7000, w2=0.6500, b=0.5000
 PS D:\temp\pytorch> 
